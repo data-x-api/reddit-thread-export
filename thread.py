@@ -13,7 +13,17 @@ from decimal import Decimal
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+class Stay(HTTPRedirectHandler):
+    """Follow no redirect: urllib would take the key along to another host."""
+
+    def redirect_request(self, *_):
+        return None
+
+
+urlopen = build_opener(Stay).open
 
 SOURCE = "gh-reddit-thread-export"
 API = "https://api.dataxapi.com/v1/"
