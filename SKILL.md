@@ -5,7 +5,7 @@ description: Export a Reddit discussion and resolve reply chains. Use when asked
 
 ## Export a Reddit discussion and resolve reply chains
 
-Use `thread.py` from this repository. Read the input and field guide in README.md. Preview without `--yes`, show the chosen input, page limits and maximum cost, and wait for approval. Use DATAXAPI_API_KEY from the environment. Never print it.
+Use `thread.py` from this repository. Read the input and field guide in README.md. Preview without `--yes`, show the chosen input, page limits and maximum cost, and wait for approval. Add `--yes` only after approval. Use DATAXAPI_API_KEY from the environment or a `.env` in the current folder. Never print it.
 
 reddit.posts.get → reddit.posts.comments.list
 

@@ -1,6 +1,10 @@
 # How do I export a Reddit thread with reply links intact?
 
-Give the script a Reddit post URL or `t3_` ID. It writes the post, a table of comments and replies, and a list of unresolved parents. No Reddit login or cookies. Python 3.9+, standard library only. The offline preview costs nothing. The default run costs at most $0.006 at the prices checked on 2026-12-21.
+Give the script a Reddit post URL or `t3_` ID. It writes the post, a table of comments and replies, and a list of unresolved parents. No Reddit login, app registration or cookies. Python 3.9+, standard library only. The offline preview costs nothing. The default run costs at most $0.006 at the prices checked on 2026-12-25. Failed calls are not charged.
+
+**导出 Reddit 帖子和评论到 CSV**：给帖子链接，取原帖、评论和谁回复谁，不用登录 Reddit，默认一次最多 $0.006。
+
+One thread with its reply structure: this tool. Posts and comments for keywords across Reddit, X, TikTok and others: [social-media-export](https://github.com/data-x-api/social-media-export).
 
 ```sh
 git clone https://github.com/data-x-api/reddit-thread-export.git
@@ -9,6 +13,10 @@ python3 thread.py https://www.reddit.com/r/nasa/comments/1nnrvkr/
 python3 thread.py t3_1nnrvkr --max-spend 0.004 --yes
 python3 thread.py t3_1nnrvkr --max-spend 0.006 --yes
 ```
+
+No code to download with [uv](https://docs.astral.sh/uv/): `uvx reddit-thread-export t3_1nnrvkr`, or `pipx install reddit-thread-export`, with the same options.
+
+It prints the most the run can cost and starts once you type `y`, or right away with `--yes`.
 
 One post lookup and up to two comment pages at $0.002 each. Set `--pages` before starting a batch. Choose `--sort best` (default), `latest` or `popular`. A page can include several reply levels. Some branches are omitted even if you reach the last page.
 
@@ -22,7 +30,7 @@ One post lookup and up to two comment pages at $0.002 each. Set `--pages` before
 
 ## Resume safely
 
-Set `DATAXAPI_API_KEY` in the environment with your [DataXAPI key](https://dataxapi.com/signin/?ref=gh-reddit-thread-export). Preview without `--yes`. Keep the same account, inputs and `--out` directory (default `out`). Increase only the cumulative `--max-spend` to continue. Each request has a price ceiling and a token. A pending request reserves its ceiling and can reuse its token for 23 hours. Check usage before restarting after that. Each successful page is saved in `.pages.sqlite3` before CSV assembly. Keep this private and use one process per folder. If a cursor expires, keep the first batch and use another directory to fetch a fresh snapshot. Rankings may change.
+Set `DATAXAPI_API_KEY` in the environment, or in a `.env` in the current folder, with your [DataXAPI key](https://dataxapi.com/signin/?ref=gh-reddit-thread-export) (free trial, no card). It is sent to `api.dataxapi.com` only. If a run stops early it says at which page and exits with 1; run the same command again to go on. Keep the same account, inputs and `--out` directory (default `out`). Increase only the cumulative `--max-spend` to continue. Each request has a price ceiling and a token. A pending request reserves its ceiling and can reuse its token for 23 hours. Check usage before restarting after that. Each successful page is saved in `.pages.sqlite3` before CSV assembly. Keep this private and use one process per folder. If a cursor expires, keep the first batch and use another directory to fetch a fresh snapshot. Rankings may change.
 
 Reddit 讨论导出。输入帖子链接，先算价，再取原帖和评论树。用 parent_id 找直接回复对象，缺父项的行单列，避免误算成一级评论。链接和编号按文本导入表格。
 

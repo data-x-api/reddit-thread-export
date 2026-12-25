@@ -10,6 +10,7 @@ from contextlib import redirect_stdout, redirect_stderr
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import thread as task
@@ -60,6 +61,9 @@ class Task(unittest.TestCase):
         self.assertFalse(self.sent)
         self.assertEqual(self.execute("--yes", "--max-spend", "0.002"), 1)
         self.assertEqual(len(self.sent), 1)
+        self.assertIn("Not everything was fetched", self.log.getvalue())
+        self.assertEqual(self.execute("--yes", "--max-spend", "0.004"), 1)
+        self.assertEqual([r["id"] for r in self.rows("comments")], ["a"])  # the page that came is in the table
         self.assertEqual(self.execute("--yes"), 0, self.log.getvalue())
         self.assertEqual(self.execute("--yes"), 0)
         self.assertFalse(self.answers)
@@ -79,6 +83,18 @@ class Task(unittest.TestCase):
         self.assertEqual(self.execute("--yes"), 1)
         self.assertEqual(self.execute("--yes"), 0)
         self.assertEqual(self.sent[1].get_header("Idempotency-key"), self.sent[2].get_header("Idempotency-key"))
+
+    def test_a_failure_is_asked_once_more_then_given_back(self):
+        def failure():
+            return HTTPError("https://api.dataxapi.com", 502, "", None, io.BytesIO(json.dumps(
+                {"code": "x", "message": "Try later.", "retry": "yes", "charged": False, "retry_after_seconds": 1}).encode()))
+        answers, self.answers = self.answers, [failure(), failure()]
+        self.assertEqual(self.execute("--yes"), 1)
+        self.assertIn("Try later.", self.log.getvalue())
+        self.assertIn("including reserves USD 0\n", self.log.getvalue())
+        self.assertEqual(len({r.get_header("Idempotency-key") for r in self.sent}), 1)
+        self.answers = [failure(), *answers]
+        self.assertEqual(self.execute("--yes"), 0, self.log.getvalue())
 
     def test_short_duplicate_and_expired_cursor(self):
         endpoint = next(iter(task.PRICES))
