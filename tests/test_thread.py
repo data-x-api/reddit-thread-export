@@ -73,6 +73,13 @@ class Task(unittest.TestCase):
         self.assertEqual(self.rows("unresolved")[0]["id"], "c")
         self.assertIn("cursor=next", self.sent[2].full_url)
 
+    def test_the_apps_short_link_says_what_to_do(self):
+        self.args = ["https://www.reddit.com/r/nasa/s/AbCdEf1234"]
+        with self.assertRaises(SystemExit):
+            self.execute()
+        self.assertIn("/comments/", self.log.getvalue())
+        self.assertFalse(self.sent)
+
     def test_wrong_post_stops(self):
         self.answers[0]["data"]["item"]["id"] = "t3_other"
         self.assertEqual(self.execute("--yes"), 1)

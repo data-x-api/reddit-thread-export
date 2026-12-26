@@ -231,6 +231,9 @@ def options(parser, argv):
     match = re.match(r"https://(?:www\.|old\.)?reddit\.com/(?:r/[^/]+/)?comments/([a-z0-9]+)(?:[/?#]|$)", args.post)
     if match:
         args.post = "t3_" + match[1]
+    if re.search(r"reddit\.com/r/[^/\s]+/s/", args.post):
+        parser.error("this is the app's short share link; open it in a browser and copy the address it turns into, with /comments/ in it "
+                     "/ 这是 App 分享的短链接，请先在浏览器打开，再复制地址栏里带 /comments/ 的链接")
     if not re.fullmatch("t3_[a-z0-9]+", args.post):
         parser.error("provide the full post URL or t3_ ID")
     return args, {POST: 1, COMMENTS: args.pages}

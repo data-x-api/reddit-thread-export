@@ -10,11 +10,13 @@ One thread with its reply structure: this tool. Posts and comments for keywords 
 git clone https://github.com/data-x-api/reddit-thread-export.git
 cd reddit-thread-export
 python3 thread.py https://www.reddit.com/r/nasa/comments/1nnrvkr/
-python3 thread.py t3_1nnrvkr --max-spend 0.004 --yes
-python3 thread.py t3_1nnrvkr --max-spend 0.006 --yes
+python3 thread.py https://www.reddit.com/r/nasa/comments/1nnrvkr/ --max-spend 0.004 --yes
+python3 thread.py https://www.reddit.com/r/nasa/comments/1nnrvkr/ --max-spend 0.006 --yes
 ```
 
-No code to download with [uv](https://docs.astral.sh/uv/): `uvx reddit-thread-export t3_1nnrvkr`, or `pipx install reddit-thread-export`, with the same options.
+No code to download with [uv](https://docs.astral.sh/uv/): `uvx reddit-thread-export https://www.reddit.com/r/nasa/comments/1nnrvkr/`, or `pipx install reddit-thread-export`, with the same options.
+
+Copy the address of the post from your browser. The Reddit app shares a short `/s/` link instead: open that in a browser first and copy the address it turns into.
 
 It prints the most the run can cost and starts once you type `y`, or right away with `--yes`.
 
@@ -32,7 +34,7 @@ One post lookup and up to two comment pages at $0.002 each. Set `--pages` before
 
 Set `DATAXAPI_API_KEY` in the environment, or in a `.env` in the current folder, with your [DataXAPI key](https://dataxapi.com/signin/?ref=gh-reddit-thread-export) (free trial, no card). It is sent to `api.dataxapi.com` only. If a run stops early it says at which page and exits with 1; run the same command again to go on. Keep the same account, inputs and `--out` directory (default `out`). Increase only the cumulative `--max-spend` to continue. Each request has a price ceiling and a token. A pending request reserves its ceiling and can reuse its token for 23 hours. Check usage before restarting after that. Each successful page is saved in `.pages.sqlite3` before CSV assembly. Keep this private and use one process per folder. If a cursor expires, keep the first batch and use another directory to fetch a fresh snapshot. Rankings may change.
 
-Reddit 讨论导出。输入帖子链接，先算价，再取原帖和评论树。用 parent_id 找直接回复对象，缺父项的行单列，避免误算成一级评论。链接和编号按文本导入表格。
+Reddit 讨论导出。输入帖子链接（浏览器地址栏里那条；App 分享的 `/s/` 短链接，先在浏览器打开再复制），先算价，再取原帖和评论树。用 parent_id 找直接回复对象，缺父项的行单列，避免误算成一级评论。链接和编号按文本导入表格。
 
 ## Offline checks
 
