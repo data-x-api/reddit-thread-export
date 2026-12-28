@@ -22,6 +22,8 @@ It prints the most the run can cost and starts once you type `y`, or right away 
 
 One post lookup and up to two comment pages at $0.002 each. Set `--pages` before starting a batch. Choose `--sort best` (default), `latest` or `popular`. A page can include several reply levels. Some branches are omitted even if you reach the last page.
 
+In a [separate test on two other threads](https://dev.to/dataxapi/how-much-does-a-second-page-of-reddit-comments-buy-1274), fetching one more page per thread added 7 top-level comments, 9 replies and 12 previously unseen account IDs in total.
+
 | File | How to verify a thread |
 | --- | --- |
 | post.csv | Open url to check the source. id is the post ID used in the comment request. |
